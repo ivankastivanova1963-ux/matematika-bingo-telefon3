@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Математическо Бинго Online Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --panel-bg: #1a237e;
+            --accent-yellow: #ffd600;
+            --soft-blue: #e3f2fd;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle, #e3f2fd 0%, #bbdefb 100%);
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 95%; max-width: 380px; 
+            height: 98vh;
+            background: var(--panel-bg);
+            border-radius: 25px;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 10px; box-sizing: border-box;
+            position: relative; border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        #start-screen {
+            position: absolute; inset: 0;
+            background: #1a237e; z-index: 100;
+            border-radius: 25px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .avatar-title { color: white; margin-bottom: 10px; font-size: 1.1rem; }
+        .av-btn {
+            width: 65px; height: 65px; border-radius: 50%;
+            border: 3px solid var(--accent-yellow); font-size: 30px; cursor: pointer;
+            background: rgba(255,255,255,0.1); margin: 5px;
+            display: inline-flex; justify-content: center; align-items: center;
+        }
+
+        h1 { font-size: 0.9rem; color: var(--accent-yellow); margin: 2px 0; font-weight: 900; }
+
+        .stats-bar { display: flex; width: 100%; gap: 5px; margin-bottom: 5px; }
+        .stat {
+            flex: 1; background: rgba(255,255,255,0.1);
+            padding: 4px; border-radius: 12px; text-align: center;
+        }
+        .stat small { color: #bbdefb; font-size: 0.55rem; font-weight: 700; display: block; }
+        .stat b { font-size: 1rem; color: white; }
+        #best-score { color: var(--accent-yellow) !important; }
+
+        #sphere {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #90caf9);
+            border: 4px solid #fff; position: relative; margin: 2px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4); flex-shrink: 0;
+        }
+
+        .anim-ball {
+            position: absolute; width: 15px; height: 15px; border-radius: 50%;
+            animation: bounce 4s infinite linear; opacity: 0.6;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(75px, 10px); }
+            50% { transform: translate(40px, 75px); }
+            75% { transform: translate(-5px, 30px); }
+        }
+
+        #task-bubble {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 70px; height: 70px; background: #d32f2f; color: white;
+            border-radius: 50%; display: none; justify-content: center;
+            align-items: center; font-size: 16px; font-weight: 900; border: 3px solid white;
+        }
+
+        #draw-btn {
+            width: 100%; padding: 10px; background: #795548; color: white;
+            border: none; border-radius: 12px; font-size: 0.85rem; font-weight: 900;
+            margin: 5px 0; cursor: pointer; box-shadow: 0 3px 0 #3e2723;
+        }
+
+        #button-zone {
+            width: 100%; background: #2e7d32; padding: 8px;
+            border-radius: 18px; box-sizing: border-box; margin-bottom: 5px;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .ans-btn {
+            background: white; border: none; padding: 10px; font-size: 1.3rem;
+            font-weight: 900; border-radius: 12px; cursor: pointer; color: #1b5e20;
+            box-shadow: 0 3px 0 #1b5e20; position: relative;
+        }
+        .ans-btn:active { top: 2px; box-shadow: 0 1px 0 #1b5e20; }
+        
+        .correct { background: #4caf50 !important; color: white !important; }
+        .wrong { background: #f44336 !important; color: white !important; }
+
+        .footer { 
+            display: grid; grid-template-columns: 1fr 1fr; 
+            gap: 4px; width: 100%; margin-top: 0; padding-bottom: 2px;
+        }
+        .footer button {
+            padding: 6px 2px; font-size: 0.6rem; border-radius: 6px; border: none;
+            cursor: pointer; color: white; font-weight: 700; background: rgba(255,255,255,0.1);
+            text-transform: uppercase; border: 1px solid rgba(255,255,255,0.2);
+        }
+        .reset-btn { background: #c62828 !important; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="start-screen">
+        <h2 class="avatar-title">Избери герой</h2>
+        <div>
+            <button class="av-btn" onclick="init('🐱')">🐱</button>
+            <button class="av-btn" onclick="init('🦁')">🦁</button>
+            <button class="av-btn" onclick="init('🤖')">🤖</button>
+        </div>
+    </div>
+
+    <div id="p-av" style="font-size: 24px;"></div>
+    <h1>БИНГО МАТЕМАТИКА</h1>
+
+    <div class="stats-bar">
+        <div class="stat"><small>ВРЕМЕ</small><b id="t">60</b></div>
+        <div class="stat"><small>ТОЧКИ</small><b id="s">0</b></div>
+        <div class="stat"><small>РЕКОРД</small><b id="best-score">0</b></div>
+    </div>
+
+    <div id="sphere">
+        <div id="task-bubble"></div>
+        <div class="anim-ball" style="background:#ff5252; left:10%; top:20%;"></div>
+        <div class="anim-ball" style="background:#40c4ff; left:60%; top:70%; animation-delay: 1s;"></div>
+        <div class="anim-ball" style="background:#ffd740; left:30%; top:50%; animation-delay: 2s;"></div>
+        <div class="anim-ball" style="background:#b2ff59; left:80%; top:10%; animation-delay: 0.5s;"></div>
+    </div>
+
+    <button id="draw-btn" onclick="nextQ()">ИЗТЕГЛИ ЗАДАЧА</button>
+
+    <div id="button-zone">
+        <div class="grid">
+            <button class="ans-btn" onclick="check(this)">?</button>
+            <button class="ans-btn" onclick="check(this)">?</button>
+            <button class="ans-btn" onclick="check(this)">?</button>
+            <button class="ans-btn" onclick="check(this)">?</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <button onclick="location.reload()" style="background:#0288d1">Нова игра</button>
+        <button onclick="err()">Грешки</button>
+        <button class="reset-btn" onclick="clearBest()">Нулирай рекорд</button>
+        <button onclick="stop()" style="background:#d32f2f">Финал</button>
+    </div>
+</div>
+
+<script>
+    let pts = 0, sec = 60, timer = null, cur = null, errs = [], play = false;
+    let highscore = parseInt(localStorage.getItem('bingo_highscore')) || 0;
+
+    document.getElementById('best-score').innerText = highscore;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(freq, type, duration) {
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function init(icon) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        document.getElementById('p-av').innerText = icon;
+        document.getElementById('start-screen').style.display = 'none';
+        play = true;
+        timer = setInterval(() => {
+            sec--;
+            document.getElementById('t').innerText = sec;
+            if(sec <= 0) stop();
+        }, 1000);
+    }
+
+    function nextQ() {
+        if(!play) return;
+        let isM = Math.random() > 0.5, a, b, txt;
+        if(isM) {
+            a = Math.floor(Math.random()*10)+1; b = Math.floor(Math.random()*10)+1;
+            cur = a * b; txt = a + " × " + b;
+        } else {
+            cur = Math.floor(Math.random()*10)+1; b = Math.floor(Math.random()*10)+1;
+            a = cur * b; txt = a + " : " + b;
+        }
+        document.getElementById('task-bubble').innerText = txt;
+        document.getElementById('task-bubble').style.display = 'flex';
+        
+        let o = [cur];
+        while(o.length < 4) {
+            let f = cur + (Math.floor(Math.random()*11)-5);
+            if(f > 0 && !o.includes(f)) o.push(f);
+        }
+        o.sort(() => Math.random() - 0.5);
+        document.querySelectorAll('.ans-btn').forEach((b, i) => {
+            b.innerText = o[i];
+            b.className = 'ans-btn';
+        });
+    }
+
+    function check(btn) {
+        if(!play || cur === null) return;
+        if(parseInt(btn.innerText) === cur) {
+            playSound(880, 'sine', 0.2); 
+            btn.classList.add('correct');
+            pts += 10;
+            setTimeout(nextQ, 600);
+        } else {
+            playSound(150, 'sawtooth', 0.3); 
+            btn.classList.add('wrong');
+            pts = Math.max(0, pts - 5);
+            errs.push(document.getElementById('task-bubble').innerText + " = " + cur);
+        }
+        document.getElementById('s').innerText = pts;
+        updateHighScore();
+    }
+
+    function updateHighScore() {
+        if(pts > highscore) {
+            highscore = pts;
+            localStorage.setItem('bingo_highscore', highscore);
+            document.getElementById('best-score').innerText = highscore;
+        }
+    }
+
+    function clearBest() {
+        if(confirm("Изтриване на рекорда?")) {
+            highscore = 0;
+            localStorage.setItem('bingo_highscore', 0);
+            document.getElementById('best-score').innerText = 0;
+        }
+    }
+
+    function err() {
+        alert(errs.length ? "Грешки:\n" + errs.join('\n') : "Няма грешки!");
+    }
+
+    function stop() {
+        if(!play) return;
+        play = false;
+        clearInterval(timer);
+        updateHighScore();
+        let m = pts <= 50 ? "💪 Продължавай да тренираш!" : (pts <= 100 ? "👏 СТРАХОТНО СЕ СПРАВИ!" : "🌟 МАТЕМАТИЧЕСКИ ГЕНИЙ!");
+        alert(m + "\n\nТочки: " + pts + "\nРекорд: " + highscore);
+    }
+</script>
+</body>
+</html>
